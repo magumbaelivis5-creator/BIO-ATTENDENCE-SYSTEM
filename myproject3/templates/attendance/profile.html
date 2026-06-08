@@ -1,0 +1,31 @@
+{% extends 'attendance/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div style="max-width:600px">
+  <div class="card mb-4">
+    <div class="flex items-center gap-4 mb-6">
+      {% if employee.photo %}<img src="{{ employee.photo.url }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)">
+      {% else %}<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700">{{ employee.user.first_name.0 }}{{ employee.user.last_name.0 }}</div>{% endif %}
+      <div>
+        <div style="font-size:22px;font-weight:700">{{ employee.full_name }}</div>
+        <div class="text-muted">{{ employee.position }}</div>
+        <div class="text-sm text-muted">{{ employee.department.name|default:"No Department" }}</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Employee ID</div><div class="font-mono" style="font-weight:600">{{ employee.employee_id }}</div></div>
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Email</div><div style="font-size:14px">{{ employee.user.email }}</div></div>
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Phone</div><div style="font-size:14px">{{ employee.phone|default:"—" }}</div></div>
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Date Joined</div><div style="font-size:14px">{{ employee.date_joined|date:"M j, Y" }}</div></div>
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Status</div><span class="badge {% if employee.status == 'active' %}badge-success{% else %}badge-warning{% endif %}">{{ employee.get_status_display }}</span></div>
+      <div style="padding:12px;background:var(--surface2);border-radius:10px"><div class="text-xs text-muted mb-1">Email Notifications</div><div style="font-size:14px">{{ employee.notify_on_checkin|yesno:"Enabled,Disabled" }}</div></div>
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'change_pin' %}" class="btn btn-primary"><i class="fa fa-key"></i> Change PIN</a>
+    <a href="{% url 'attendance_list' %}" class="btn btn-secondary"><i class="fa fa-clock"></i> My Attendance</a>
+    <a href="{% url 'leave_request' %}" class="btn btn-secondary"><i class="fa fa-calendar-plus"></i> Request Leave</a>
+  </div>
+</div>
+{% endblock %}

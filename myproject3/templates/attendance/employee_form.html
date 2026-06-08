@@ -1,0 +1,65 @@
+{% extends 'attendance/base.html' %}
+{% block title %}{{ action }} Employee{% endblock %}
+{% block page_title %}{{ action }} Employee{% endblock %}
+{% block content %}
+<div style="max-width:700px">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error"><i class="fa fa-circle-xmark"></i>{{ form.non_field_errors }}</div>{% endif %}
+      {% if action == 'Register' %}
+      <div style="padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--border)">
+        <h3 style="font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px">Account Details</h3>
+        <div class="grid-2">
+          <div class="form-group"><label>First Name</label><input type="text" name="first_name" required value="{{ form.first_name.value|default:'' }}">{% if form.first_name.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.first_name.errors.0 }}</div>{% endif %}</div>
+          <div class="form-group"><label>Last Name</label><input type="text" name="last_name" required value="{{ form.last_name.value|default:'' }}">{% if form.last_name.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.last_name.errors.0 }}</div>{% endif %}</div>
+          <div class="form-group"><label>Username</label><input type="text" name="username" required value="{{ form.username.value|default:'' }}">{% if form.username.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.username.errors.0 }}</div>{% endif %}</div>
+          <div class="form-group"><label>Email</label><input type="email" name="email" required value="{{ form.email.value|default:'' }}">{% if form.email.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.email.errors.0 }}</div>{% endif %}</div>
+          <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+          <div class="form-group"><label>Confirm Password</label><input type="password" name="confirm_password" required></div>
+        </div>
+      </div>
+      {% endif %}
+      <div>
+        <h3 style="font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px">Employee Details</h3>
+        <div class="grid-2">
+          {% if action == 'Register' %}
+          <div class="form-group"><label>Employee ID</label><input type="text" name="employee_id" required value="{{ form.employee_id.value|default:'' }}" placeholder="e.g. EMP001">{% if form.employee_id.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.employee_id.errors.0 }}</div>{% endif %}</div>
+          {% endif %}
+          <div class="form-group"><label>Department</label>
+            <select name="department">
+              <option value="">— Select Department —</option>
+              {% for dept in form.department.field.queryset %}<option value="{{ dept.pk }}" {% if form.department.value == dept.pk|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label>Position/Role</label><input type="text" name="position" required value="{{ form.position.value|default:'' }}" placeholder="e.g. Software Engineer">{% if form.position.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.position.errors.0 }}</div>{% endif %}</div>
+          <div class="form-group"><label>Phone</label><input type="text" name="phone" value="{{ form.phone.value|default:'' }}" placeholder="+256 ..."></div>
+          {% if action == 'Register' %}
+          <div class="form-group"><label>Biometric PIN (4–6 digits)</label><input type="password" name="biometric_pin" maxlength="6" required inputmode="numeric" placeholder="e.g. 1234">{% if form.biometric_pin.errors %}<div style="color:var(--danger);font-size:12px;margin-top:4px">{{ form.biometric_pin.errors.0 }}</div>{% endif %}</div>
+          {% endif %}
+          {% if action == 'Edit' %}
+          <div class="form-group"><label>Status</label>
+            <select name="status">
+              <option value="active" {% if form.status.value == 'active' %}selected{% endif %}>Active</option>
+              <option value="inactive" {% if form.status.value == 'inactive' %}selected{% endif %}>Inactive</option>
+              <option value="on_leave" {% if form.status.value == 'on_leave' %}selected{% endif %}>On Leave</option>
+            </select>
+          </div>
+          {% endif %}
+          <div class="form-group" style="grid-column:1/-1"><label>Photo (optional)</label><input type="file" name="photo" accept="image/*"></div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text)">
+              <input type="checkbox" name="notify_on_checkin" {% if form.notify_on_checkin.value %}checked{% endif %} style="width:auto;accent-color:var(--accent)">
+              Send email notification on every clock-in/out
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> {{ action }} Employee</button>
+        <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

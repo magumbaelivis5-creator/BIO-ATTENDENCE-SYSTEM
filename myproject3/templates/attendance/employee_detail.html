@@ -1,0 +1,46 @@
+{% extends 'attendance/base.html' %}
+{% block title %}{{ employee.full_name }}{% endblock %}
+{% block page_title %}{{ employee.full_name }}{% endblock %}
+{% block page_sub %}{{ employee.employee_id }} · {{ employee.position }}{% endblock %}
+{% block content %}
+<div class="grid-3 mb-6">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15);color:var(--success)"><i class="fa fa-check"></i></div><div class="stat-value" style="color:var(--success)">{{ stats.present }}</div><div class="stat-label">Present This Month</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15);color:var(--warning)"><i class="fa fa-clock"></i></div><div class="stat-value" style="color:var(--warning)">{{ stats.late }}</div><div class="stat-label">Late This Month</div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.15);color:var(--danger)"><i class="fa fa-xmark"></i></div><div class="stat-value" style="color:var(--danger)">{{ stats.absent }}</div><div class="stat-label">Absent This Month</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="flex items-center gap-3 mb-4">
+      {% if employee.photo %}<img src="{{ employee.photo.url }}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">{% else %}<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">{{ employee.user.first_name.0 }}{{ employee.user.last_name.0 }}</div>{% endif %}
+      <div><div style="font-weight:600;font-size:16px">{{ employee.full_name }}</div><div class="text-muted text-sm">{{ employee.department.name|default:"No Dept" }}</div></div>
+    </div>
+    <div style="font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px">
+      <div><i class="fa fa-envelope" style="width:16px"></i> {{ employee.user.email }}</div>
+      <div><i class="fa fa-phone" style="width:16px"></i> {{ employee.phone|default:"—" }}</div>
+      <div><i class="fa fa-calendar" style="width:16px"></i> Joined {{ employee.date_joined|date:"M j, Y" }}</div>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <a href="{% url 'employee_edit' employee.pk %}" class="btn btn-secondary btn-sm"><i class="fa fa-pen"></i> Edit</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:16px">This Month's Records</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hrs</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td class="font-mono text-sm">{{ r.date|date:"M j" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_in|time:"H:i"|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_out|time:"H:i"|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.hours_worked|default:"—" }}</td>
+            <td>{% if r.status == 'present' %}<span class="badge badge-success" style="font-size:11px">✓</span>{% elif r.status == 'late' %}<span class="badge badge-warning" style="font-size:11px">Late</span>{% elif r.status == 'absent' %}<span class="badge badge-danger" style="font-size:11px">Abs</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:16px">No records</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

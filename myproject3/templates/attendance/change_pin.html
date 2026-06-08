@@ -1,0 +1,20 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Change PIN{% endblock %}
+{% block page_title %}Change Biometric PIN{% endblock %}
+{% block content %}
+<div style="max-width:420px">
+  <div class="card">
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group"><label>Current PIN</label><input type="password" name="current_pin" maxlength="6" inputmode="numeric" required placeholder="Enter current PIN"></div>
+      <div class="form-group"><label>New PIN (4–6 digits)</label><input type="password" name="new_pin" maxlength="6" inputmode="numeric" required placeholder="Enter new PIN"></div>
+      <div class="form-group"><label>Confirm New PIN</label><input type="password" name="confirm_pin" maxlength="6" inputmode="numeric" required placeholder="Repeat new PIN"></div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-key"></i> Change PIN</button>
+        <a href="{% url 'profile' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

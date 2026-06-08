@@ -1,0 +1,17 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Delete Employee{% endblock %}
+{% block page_title %}Delete Employee{% endblock %}
+{% block content %}
+<div style="max-width:480px">
+  <div class="card" style="border-color:rgba(239,68,68,.3)">
+    <div style="font-size:40px;text-align:center;margin-bottom:16px">⚠️</div>
+    <h3 style="font-size:17px;font-weight:600;text-align:center;margin-bottom:8px">Delete {{ employee.full_name }}?</h3>
+    <p class="text-muted text-sm" style="text-align:center;margin-bottom:24px">This will permanently delete the employee and all their attendance records. This cannot be undone.</p>
+    <form method="post" style="display:flex;gap:10px;justify-content:center">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Yes, Delete</button>
+      <a href="{% url 'employee_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

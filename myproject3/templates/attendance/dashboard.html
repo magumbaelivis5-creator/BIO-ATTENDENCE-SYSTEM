@@ -1,0 +1,195 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}{{ today|date:"l, F j, Y" }}{% endblock %}
+{% block content %}
+{% if is_admin %}
+<!-- ADMIN DASHBOARD -->
+<div class="grid-4 mb-6">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(0,212,255,.15);color:var(--accent)"><i class="fa fa-users"></i></div>
+    <div class="stat-value">{{ total_employees }}</div>
+    <div class="stat-label">Active Employees</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(16,185,129,.15);color:var(--success)"><i class="fa fa-user-check"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ present_today }}</div>
+    <div class="stat-label">Present Today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(239,68,68,.15);color:var(--danger)"><i class="fa fa-user-xmark"></i></div>
+    <div class="stat-value" style="color:var(--danger)">{{ absent_today }}</div>
+    <div class="stat-label">Absent Today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(245,158,11,.15);color:var(--warning)"><i class="fa fa-clock"></i></div>
+    <div class="stat-value" style="color:var(--warning)">{{ late_today }}</div>
+    <div class="stat-label">Late Today</div>
+  </div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 style="font-size:15px;font-weight:600">Today's Activity</h3>
+      <a href="{% url 'attendance_list' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Dept</th><th>Clock In</th><th>Clock Out</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in recent_records %}
+          <tr>
+            <td><div style="font-weight:500">{{ r.employee.full_name }}</div><div class="text-xs text-muted">{{ r.employee.employee_id }}</div></td>
+            <td class="text-muted text-sm">{{ r.employee.department.name|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_in|time:"H:i"|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_out|time:"H:i"|default:"—" }}</td>
+            <td>
+              {% if r.status == 'present' %}<span class="badge badge-success">Present</span>
+              {% elif r.status == 'late' %}<span class="badge badge-warning">Late</span>
+              {% elif r.status == 'absent' %}<span class="badge badge-danger">Absent</span>
+              {% else %}<span class="badge badge-muted">{{ r.get_status_display }}</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:24px">No records yet today</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 style="font-size:15px;font-weight:600">Departments</h3>
+      <a href="{% url 'department_list' %}" class="btn btn-secondary btn-sm">Manage</a>
+    </div>
+    {% for dept in departments %}
+    <div style="padding:12px 0;border-bottom:1px solid var(--border)" class="flex justify-between items-center">
+      <div>
+        <div style="font-weight:500;font-size:14px">{{ dept.name }}</div>
+        <div class="text-xs text-muted">{{ dept.emp_count }} employee{{ dept.emp_count|pluralize }}</div>
+      </div>
+      <div style="width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:{{ dept.emp_count|default:0 }}0%"></div>
+      </div>
+    </div>
+    {% empty %}<div class="text-muted text-sm" style="padding:12px 0">No departments yet. <a href="{% url 'department_create' %}">Create one</a></div>{% endfor %}
+    {% if pending_leaves > 0 %}
+    <div style="margin-top:16px;padding:14px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:10px;display:flex;align-items:center;justify-content:space-between">
+      <div><i class="fa fa-calendar-xmark" style="color:var(--warning);margin-right:8px"></i><span style="font-size:13px">{{ pending_leaves }} pending leave request{{ pending_leaves|pluralize }}</span></div>
+      <a href="{% url 'leave_list' %}" class="btn btn-sm" style="background:rgba(245,158,11,.15);color:var(--warning);border:1px solid rgba(245,158,11,.3)">Review</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex justify-between items-center mb-4">
+    <h3 style="font-size:15px;font-weight:600">Quick Actions</h3>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a href="{% url 'employee_register' %}" class="btn btn-primary"><i class="fa fa-user-plus"></i> Register Employee</a>
+    <a href="{% url 'clock_terminal' %}" class="btn btn-secondary"><i class="fa fa-fingerprint"></i> Open Terminal</a>
+    <a href="{% url 'attendance_manual' %}" class="btn btn-secondary"><i class="fa fa-pen"></i> Manual Entry</a>
+    <a href="{% url 'export_csv' %}" class="btn btn-secondary"><i class="fa fa-file-csv"></i> Export CSV</a>
+    <a href="{% url 'export_pdf' %}" class="btn btn-secondary"><i class="fa fa-file-pdf"></i> Export PDF</a>
+  </div>
+</div>
+
+{% else %}
+<!-- EMPLOYEE DASHBOARD -->
+{% if today_record %}
+<div class="card mb-6" style="background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(139,92,246,.08));border-color:rgba(0,212,255,.2)">
+  <div class="flex items-center justify-between">
+    <div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Today's Status</div>
+      <div style="font-size:22px;font-weight:700">
+        {% if today_record.status == 'present' %}<span style="color:var(--success)">✓ Present</span>
+        {% elif today_record.status == 'late' %}<span style="color:var(--warning)">⚠ Late</span>
+        {% else %}{{ today_record.get_status_display }}{% endif %}
+      </div>
+      <div class="text-sm text-muted mt-1">
+        In: <span class="font-mono">{{ today_record.clock_in|time:"H:i"|default:"—" }}</span>
+        &nbsp;|&nbsp; Out: <span class="font-mono">{{ today_record.clock_out|time:"H:i"|default:"Active" }}</span>
+        {% if today_record.hours_worked %}&nbsp;|&nbsp; <span style="color:var(--accent)">{{ today_record.hours_worked }}h worked</span>{% endif %}
+      </div>
+    </div>
+    <div style="font-size:48px">{% if today_record.clock_out %}🏠{% else %}💼{% endif %}</div>
+  </div>
+</div>
+{% else %}
+<div class="card mb-6" style="border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.04)">
+  <div class="flex items-center justify-between">
+    <div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Today's Status</div>
+      <div style="font-size:22px;font-weight:700;color:var(--danger)">Not Clocked In</div>
+      <div class="text-sm text-muted mt-1">You haven't clocked in today yet.</div>
+    </div>
+    <a href="{% url 'clock_terminal' %}" class="btn btn-primary"><i class="fa fa-fingerprint"></i> Clock In Now</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-3 mb-6">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(16,185,129,.15);color:var(--success)"><i class="fa fa-check"></i></div>
+    <div class="stat-value" style="color:var(--success)">{{ present_days }}</div>
+    <div class="stat-label">Present This Month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(245,158,11,.15);color:var(--warning)"><i class="fa fa-clock"></i></div>
+    <div class="stat-value" style="color:var(--warning)">{{ late_days }}</div>
+    <div class="stat-label">Late This Month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:rgba(239,68,68,.15);color:var(--danger)"><i class="fa fa-xmark"></i></div>
+    <div class="stat-value" style="color:var(--danger)">{{ absent_days }}</div>
+    <div class="stat-label">Absent This Month</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 style="font-size:15px;font-weight:600">Recent Attendance</h3>
+      <a href="{% url 'attendance_list' %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in recent_records %}
+          <tr>
+            <td class="text-sm">{{ r.date|date:"M j" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_in|time:"H:i"|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.clock_out|time:"H:i"|default:"—" }}</td>
+            <td class="font-mono text-sm">{{ r.hours_worked|default:"—" }}</td>
+            <td>{% if r.status == 'present' %}<span class="badge badge-success">Present</span>{% elif r.status == 'late' %}<span class="badge badge-warning">Late</span>{% elif r.status == 'absent' %}<span class="badge badge-danger">Absent</span>{% else %}<span class="badge badge-muted">{{ r.get_status_display }}</span>{% endif %}</td>
+          </tr>
+          {% empty %}<tr><td colspan="5" class="text-muted text-sm" style="text-align:center;padding:24px">No records yet</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 style="font-size:15px;font-weight:600">Notifications</h3>
+      {% if notifications %}<button onclick="markRead()" class="btn btn-secondary btn-sm">Mark All Read</button>{% endif %}
+    </div>
+    {% for notif in notifications %}
+    <div style="padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:8px;font-size:13px">
+      <div>{{ notif.message }}</div>
+      <div class="text-xs text-muted mt-1">{{ notif.created_at|timesince }} ago</div>
+    </div>
+    {% empty %}<div class="text-muted text-sm" style="padding:20px 0;text-align:center"><i class="fa fa-bell-slash" style="font-size:24px;display:block;margin-bottom:8px"></i>No new notifications</div>{% endfor %}
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+      <a href="{% url 'leave_request' %}" class="btn btn-secondary" style="justify-content:center"><i class="fa fa-calendar-plus"></i> Request Leave</a>
+      <a href="{% url 'change_pin' %}" class="btn btn-secondary" style="justify-content:center"><i class="fa fa-key"></i> Change PIN</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_css %}
+<script>
+function markRead(){fetch("{% url 'mark_notifications_read' %}",{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'}}).then(()=>location.reload())}
+</script>
+{% endblock %}

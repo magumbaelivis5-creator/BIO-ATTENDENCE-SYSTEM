@@ -1,0 +1,30 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <div class="text-muted text-sm">{{ leaves|length }} request{{ leaves|length|pluralize }}</div>
+  {% if not user.is_staff %}<a href="{% url 'leave_request' %}" class="btn btn-primary"><i class="fa fa-plus"></i> New Request</a>{% endif %}
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% if user.is_staff %}<th>Employee</th>{% endif %}<th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Submitted</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for leave in leaves %}
+        <tr>
+          {% if user.is_staff %}<td><div style="font-weight:500">{{ leave.employee.full_name }}</div><div class="text-xs text-muted">{{ leave.employee.employee_id }}</div></td>{% endif %}
+          <td class="text-sm">{{ leave.get_leave_type_display }}</td>
+          <td class="font-mono text-sm">{{ leave.start_date }}</td>
+          <td class="font-mono text-sm">{{ leave.end_date }}</td>
+          <td class="text-sm">{{ leave.days_requested }}</td>
+          <td>{% if leave.status == 'approved' %}<span class="badge badge-success">Approved</span>{% elif leave.status == 'rejected' %}<span class="badge badge-danger">Rejected</span>{% else %}<span class="badge badge-warning">Pending</span>{% endif %}</td>
+          <td class="text-sm text-muted">{{ leave.created_at|date:"M j, Y" }}</td>
+          {% if user.is_staff %}<td>{% if leave.status == 'pending' %}<a href="{% url 'leave_review' leave.pk %}" class="btn btn-secondary btn-sm">Review</a>{% else %}<span class="text-muted text-xs">{{ leave.get_status_display }}</span>{% endif %}</td>{% endif %}
+        </tr>
+        {% empty %}<tr><td colspan="8" class="text-muted text-sm" style="text-align:center;padding:32px">No leave requests found</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

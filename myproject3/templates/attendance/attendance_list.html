@@ -1,0 +1,47 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Attendance Records{% endblock %}
+{% block page_title %}Attendance Records{% endblock %}
+{% block content %}
+<div class="card mb-4">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    {% if user.is_staff %}
+    <div class="form-group" style="margin:0;flex:1;min-width:180px"><label>Employee</label>{{ form.employee }}</div>
+    <div class="form-group" style="margin:0;flex:1;min-width:160px"><label>Department</label>{{ form.department }}</div>
+    {% endif %}
+    <div class="form-group" style="margin:0"><label>From</label>{{ form.start_date }}</div>
+    <div class="form-group" style="margin:0"><label>To</label>{{ form.end_date }}</div>
+    <div class="form-group" style="margin:0;min-width:130px"><label>Status</label>{{ form.status }}</div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if user.is_staff %}
+    <a href="{% url 'export_csv' %}?{{ request.GET.urlencode }}" class="btn btn-secondary"><i class="fa fa-file-csv"></i> CSV</a>
+    <a href="{% url 'export_pdf' %}" class="btn btn-secondary"><i class="fa fa-file-pdf"></i> PDF</a>
+    {% endif %}
+  </form>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr>{% if user.is_staff %}<th>Employee</th><th>Dept</th>{% endif %}<th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          {% if user.is_staff %}
+          <td><div style="font-weight:500;font-size:14px">{{ r.employee.full_name }}</div><div class="text-xs text-muted">{{ r.employee.employee_id }}</div></td>
+          <td class="text-sm text-muted">{{ r.employee.department.name|default:"—" }}</td>
+          {% endif %}
+          <td class="font-mono text-sm">{{ r.date }}</td>
+          <td class="font-mono text-sm">{{ r.clock_in|time:"H:i"|default:"—" }}</td>
+          <td class="font-mono text-sm">{{ r.clock_out|time:"H:i"|default:"—" }}</td>
+          <td class="font-mono text-sm">{{ r.hours_worked|default:"—" }}</td>
+          <td>{% if r.status == 'present' %}<span class="badge badge-success">Present</span>{% elif r.status == 'late' %}<span class="badge badge-warning">Late</span>{% elif r.status == 'absent' %}<span class="badge badge-danger">Absent</span>{% elif r.status == 'on_leave' %}<span class="badge badge-info">Leave</span>{% else %}<span class="badge badge-muted">{{ r.get_status_display }}</span>{% endif %}</td>
+          <td class="text-sm text-muted">{{ r.notes|truncatechars:30|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="9" class="text-muted text-sm" style="text-align:center;padding:32px">No records found</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if user.is_staff %}
+<div class="mt-4"><a href="{% url 'attendance_manual' %}" class="btn btn-secondary"><i class="fa fa-pen"></i> Manual Entry</a></div>
+{% endif %}
+{% endblock %}
